@@ -407,6 +407,33 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   color:#f2ece0;font-size:13.5px;font-weight:600;letter-spacing:.04em;background:rgba(232,207,146,.08)}
 #welcome .w-hint{margin-top:14px;font-size:10.5px;color:#9d9280;letter-spacing:.06em}
 
+/* ---------- offline audio ---------- */
+.offbox{margin:14px 0 6px;border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:11px;box-shadow:var(--shadow)}
+.offbox .oic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:0 0 auto}
+.offbox .oic svg{width:18px;height:18px}
+.offbox .otxt{flex:1;min-width:0}
+.offbox .otxt b{display:block;font-size:13.5px;font-weight:600;line-height:1.5}
+.offbox .otxt span{display:block;font-size:11.5px;color:var(--muted);line-height:1.55;margin-top:1px}
+.offbox .oact{flex:0 0 auto;font-size:12.5px;font-weight:600;color:var(--accent);padding:8px 14px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface2);white-space:nowrap}
+.offbox.on{border-color:transparent;background:var(--accent-soft)}
+.offbox.on .oic{background:var(--accent);color:var(--accent-ink)}
+.offbox.busy .oic{background:var(--gold-soft);color:var(--gold)}
+.offprog{height:4px;border-radius:3px;background:var(--line-strong);overflow:hidden;margin-top:9px}
+.offprog i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .18s linear}
+.off-flag{display:inline-flex;align-items:center;gap:3px;font-family:'Plex Arabic',system-ui,sans-serif;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-inline-start:7px;vertical-align:2px;white-space:nowrap}
+.off-flag svg{width:11px;height:11px;stroke-width:2.6}
+.reader-bar .icon-btn.saved{color:var(--accent);background:var(--accent-soft)}
+.offsum{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.offsum .k{flex:1;min-width:96px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);padding:10px 12px}
+.offsum .k b{display:block;font-size:15.5px;font-variant-numeric:tabular-nums}
+.offsum .k span{font-size:11px;color:var(--muted)}
+.offitem{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.offitem:last-child{border-bottom:0}
+.offitem .n{flex:1;min-width:0}
+.offitem .n b{display:block;font-size:14px;font-family:'Amiri',serif;font-weight:700}
+.offitem .n span{font-size:11px;color:var(--muted)}
+.offitem .del{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:var(--muted);background:var(--surface2);border:1px solid var(--line);flex:0 0 auto}
+.offitem .del svg{width:15px;height:15px}
 </style>
 </head>
 <body>
@@ -541,6 +568,9 @@ const ICON = {
   search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4.2 4.2"/></svg>',
   plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
   check: '<svg viewBox="0 0 24 24"><path d="m5 13 4.5 4.5L19 7"/></svg>',
+  download: '<svg viewBox="0 0 24 24"><path d="M12 4v10.4"/><path d="m7.7 10.5 4.3 4.3 4.3-4.3"/><path d="M4.8 18.6h14.4"/></svg>',
+  trash: '<svg viewBox="0 0 24 24"><path d="M4.8 7h14.4"/><path d="M9.4 7V4.9h5.2V7"/><path d="M6.7 7l.9 12.1h8.8L17.3 7"/></svg>',
+  offline: '<svg viewBox="0 0 24 24"><path d="M4.8 12.4a10.2 10.2 0 0 1 14.4 0"/><path d="M8.2 15.9a5.6 5.6 0 0 1 7.6 0"/><circle cx="12" cy="19.2" r="1.1" fill="currentColor" stroke="none"/></svg>',
   reset: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4.5h4.5"/></svg>',
   pin: '<svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
   clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3 2"/></svg>',
@@ -786,21 +816,29 @@ function viewQuran(app, arg) {
   <div class="screen wrap">
     <div class="topbar"><div><div class="eyebrow">القرآن الكريم</div><h1>المصحف</h1></div>
       <div class="spacer"></div>
+      <button class="icon-btn" id="q-off" aria-label="التلاوات المحفوظة">${ICON.download}</button>
       <button class="icon-btn" id="q-reciter" aria-label="القارئ">${ICON.headphones}</button>
     </div>
     <div class="search">${ICON.search}<input id="q" type="search" placeholder="ابحث باسم السورة أو بكلمة في القرآن" autocomplete="off" enterkeyhint="search"></div>
     <div id="q-res"></div>
   </div>`;
   const list = () => {
-    $('#q-res').innerHTML = `<div class="surah-list">${Q.surahs.map(s => `
+    const rid = reciter().id;
+    $('#q-res').innerHTML = `<div class="surah-list">${Q.surahs.map(s => {
+      const sv = OFF.has(rid, s.n);
+      return `
       <a class="srow" href="#/read/${s.n}">
         <div class="medal">${ICON.star}<b>${s.n}</b></div>
-        <div class="info"><h3>${s.name}</h3><p>${s.type} · ${s.ayahs.length} آية</p></div>
+        <div class="info"><h3>${s.name}${sv ? `<span class="off-flag">${ICON.check}محفوظة</span>` : ''}</h3><p>${s.type} · ${s.ayahs.length} آية</p></div>
         <div class="en">${s.en}</div>
-      </a>`).join('')}</div>`;
+      </a>`;
+    }).join('')}</div>`;
   };
   list();
+  qlistFn = list;
+  $('#q-off').onclick = () => openSaved();
   $('#q-reciter').onclick = () => pickReciter();
+  OFF.refresh().then(() => { if (qlistFn === list) list(); });
   let t;
   $('#q').oninput = e => {
     clearTimeout(t);
@@ -846,6 +884,7 @@ function viewRead(app, arg) {
     <div class="reader-bar">
       <button class="icon-btn" data-back aria-label="رجوع">${ICON.back}</button>
       <div class="t"><b>${s.name}</b><span>${s.type} · ${s.ayahs.length} آية</span></div>
+      <button class="icon-btn" data-save aria-label="حفظ السورة">${ICON.download}</button>
       <button class="icon-btn" data-play aria-label="تشغيل">${ICON.play}</button>
       <button class="icon-btn" data-font aria-label="حجم الخط">Aa</button>
     </div>
@@ -861,10 +900,14 @@ function viewRead(app, arg) {
       ${n < 114 ? `<a class="btn" href="#/read/${n + 1}">التالية: ${Q.surahs[n].name}</a>` : ''}
     </div>
     <p class="note" style="text-align:center;margin:10px 0 4px">النص من مصحف Tanzil بالرسم العثماني · الصوت من mp3quran.net</p>
+    <div class="offbox" id="offbox" data-surah="${n}"></div>
   </div>`;
   $('[data-back]', app).onclick = () => history.length > 1 ? history.back() : go('#/quran');
   $$('[data-play]', app).forEach(b => b.onclick = () => playSurah(n));
+  $('[data-save]', app).onclick = () => { const rid = reciter().id; if (OFF.has(rid, n)) askRemove(n); else doSave(n); };
   $('[data-font]', app).onclick = () => fontSheet();
+  paintSaveBox();
+  OFF.refresh().then(() => { paintSaveBox(); refreshSurahList(); });
   markLastRead(n);
   saveLastRead(n, 1);
   observeAyahs(n);
@@ -899,20 +942,189 @@ function fontSheet() {
 /* ---------- audio ---------- */
 const audio = new Audio();
 audio.preload = 'none';
-let curSurah = null;
+let curSurah = null, curFromCache = false, curBlobUrl = null, playToken = 0, qlistFn = null, spaceWarned = false;
 const player = () => $('#player');
 function reciter() { return RECITERS.reciters.find(x => x.id === S.reciter) || RECITERS.reciters[0]; }
-function surahUrl(n) { return reciter().server + pad3(n) + '.mp3'; }
-function playSurah(n, autoplay) {
+function reciterById(rid) { return RECITERS.reciters.find(x => x.id === rid) || RECITERS.reciters[0]; }
+function surahUrlFor(rid, n) { return reciterById(rid).server + pad3(n) + '.mp3'; }
+function surahUrl(n) { return surahUrlFor(reciter().id, n); }
+
+/* ---------- offline audio: Cache API, no service worker ---------- */
+const OFF = (function () {
+  const CACHE = 'mushaf-audio-v1';
+  const supported = (typeof caches !== 'undefined') && window.isSecureContext !== false;
+  const keys = new Set();
+  const busy = new Map();
+  let opened = null, dead = false;
+
+  function mk(code) { const e = new Error(code); e.code = code; return e; }
+  function base() { return location.origin + location.pathname.replace(/[^/]*$/, ''); }
+  function keyFor(rid, n) { return base() + '__mushaf-audio/' + rid + '/' + pad3(n) + '.mp3'; }
+  function tag(rid, n) { return rid + ':' + n; }
+  async function open() {
+    if (!supported) return null;
+    if (opened) return opened;
+    if (dead) return null;
+    try { opened = await caches.open(CACHE); } catch (e) { opened = null; dead = true; }
+    if (!opened) dead = true;
+    return opened;
+  }
+  function unavailable() { return !supported || dead; }
+  async function refresh() {
+    const c = await open();
+    if (!c) { keys.clear(); return keys; }
+    try { const rs = await c.keys(); keys.clear(); rs.forEach(r => keys.add(r.url)); } catch (e) { }
+    return keys;
+  }
+  function has(rid, n) { return keys.has(keyFor(rid, n)); }
+  function isBusy(rid, n) { return busy.has(tag(rid, n)); }
+  function progress(rid, n) { return busy.has(tag(rid, n)) ? busy.get(tag(rid, n)) : -1; }
+  async function entry(rid, n) {
+    const c = await open(); if (!c) return null;
+    try { return await c.match(keyFor(rid, n)); } catch (e) { return null; }
+  }
+  async function blob(rid, n) {
+    const res = await entry(rid, n); if (!res) return null;
+    try { const b = await res.blob(); return b && b.size > 2048 ? b : null; } catch (e) { return null; }
+  }
+  async function meta(rid, n) {
+    const res = await entry(rid, n); if (!res) return null;
+    try { return { size: +(res.headers.get('x-size') || 0), saved: res.headers.get('x-saved') || '' }; } catch (e) { return null; }
+  }
+  async function quota() {
+    try { const e = await navigator.storage.estimate(); return { quota: e.quota || 0, usage: e.usage || 0 }; } catch (e) { return null; }
+  }
+  async function save(rid, n, onProgress) {
+    if (busy.has(tag(rid, n))) throw mk('busy');
+    busy.set(tag(rid, n), 0);
+    const done = () => busy.delete(tag(rid, n));
+    try {
+      if (!supported) throw mk('nosupport');
+      const c = await open(); if (!c) throw mk('nosupport');
+      const key = keyFor(rid, n), url = surahUrlFor(rid, n);
+      if (keys.has(key)) { const m = await meta(rid, n); done(); return { already: true, size: m ? m.size : 0 }; }
+      const q = await quota();
+      if (q && q.quota && (q.quota - q.usage) < 10 * 1024 * 1024) throw mk('space');
+      let res;
+      try { res = await fetch(url, { mode: 'cors' }); } catch (e) { throw mk('net'); }
+      if (!res.ok) throw mk('http');
+      const total = +res.headers.get('content-length') || 0;
+      if (q && q.quota && total && (q.quota - q.usage) < total + 6 * 1024 * 1024) throw mk('space');
+      let out = null, size = 0;
+      try {
+        if (res.body && res.body.getReader) {
+          const rd = res.body.getReader(); const parts = []; let got = 0;
+          for (;;) {
+            const st = await rd.read();
+            if (st.done) break;
+            parts.push(st.value); got += st.value.length;
+            const p = total ? Math.min(0.99, got / total) : 0;
+            busy.set(tag(rid, n), p);
+            if (onProgress) onProgress(p, got, total);
+          }
+          out = new Blob(parts, { type: 'audio/mpeg' }); size = got;
+        } else {
+          out = await res.blob(); size = out.size;
+          busy.set(tag(rid, n), 0.99);
+          if (onProgress) onProgress(0.99, size, total || size);
+        }
+      } catch (e) { throw mk('net'); }
+      if (!out || size < 2048) throw mk('net');
+      try {
+        await c.put(key, new Response(out, {
+          status: 200, statusText: 'OK', headers: {
+            'content-type': 'audio/mpeg',
+            'content-length': String(size),
+            'x-size': String(size),
+            'x-src': url,
+            'x-reciter': rid,
+            'x-surah': String(n),
+            'x-saved': new Date().toISOString()
+          }
+        }));
+      } catch (e) { throw mk('space'); }
+      keys.add(key);
+      done();
+      return { size: size };
+    } catch (e) { done(); throw e; }
+  }
+  async function remove(rid, n) {
+    const c = await open(); if (!c) return false;
+    try { await c.delete(keyFor(rid, n)); keys.delete(keyFor(rid, n)); return true; } catch (e) { return false; }
+  }
+  async function clear() {
+    if (!supported) return false;
+    try { const ok = await caches.delete(CACHE); opened = null; keys.clear(); return ok; } catch (e) { return false; }
+  }
+  async function list() {
+    await refresh();
+    const out = [];
+    for (const url of Array.from(keys)) {
+      const m = /__mushaf-audio\/([^/]+)\/(\d{3})\.mp3$/.exec(url);
+      if (!m) continue;
+      const rid = m[1], n = +m[2];
+      const mm = await meta(rid, n);
+      out.push({ rid: rid, n: n, size: mm ? mm.size : 0, saved: mm ? mm.saved : '' });
+    }
+    out.sort((a, b) => a.n - b.n);
+    return out;
+  }
+  async function totalSize() { const l = await list(); return l.reduce((s, x) => s + (x.size || 0), 0); }
+  return { supported, unavailable, CACHE, open, refresh, has, isBusy, progress, blob, meta, quota, save, remove, clear, list, totalSize, keyFor };
+})();
+
+const OFF_MSG = {
+  nosupport: 'المتصفح ده مش بيدعم الحفظ على التلفون — التلاوة هتشتغل بالنت بس.',
+  space: 'مساحة التلفون مش كفاية لحفظ السورة. امسح تلاوة محفوظة، أو اسمع بالنت.',
+  net: 'مش قادر أحفظ السورة دلوقتي — اتأكد من النت. التلاوة شغالة بالنت عادي.',
+  http: 'السيرفر مش راضي يبعت السورة دلوقتي — جرّب تاني بعد شوية.',
+  busy: 'السورة بتتحفظ بالفعل…'
+};
+function offMsg(e) { return (e && OFF_MSG[e.code]) || 'حصلت مشكلة في الحفظ — التلاوة شغالة بالنت عادي.'; }
+function fmtMB(b) {
+  if (!b) return '0 كيلو';
+  if (b >= 1073741824) return (b / 1073741824).toFixed(1) + ' جيجا';
+  if (b >= 1048576) return (b / 1048576).toFixed(1) + ' ميجا';
+  return Math.max(1, Math.round(b / 1024)) + ' كيلو';
+}
+function refreshSurahList() { if (qlistFn) { try { qlistFn(); } catch (e) { } } }
+
+function releaseBlob() {
+  if (!curBlobUrl) return;
+  const u = curBlobUrl; curBlobUrl = null;
+  setTimeout(() => { try { URL.revokeObjectURL(u); } catch (e) { } }, 1500);
+}
+function playBlob(b) {
+  const prev = curBlobUrl;
+  curBlobUrl = URL.createObjectURL(b);
+  audio.src = curBlobUrl;
+  if (prev) setTimeout(() => { try { URL.revokeObjectURL(prev); } catch (e) { } }, 1500);
+}
+
+async function playSurah(n, autoplay) {
   curSurah = n;
   const s = Q.surahs[n - 1];
-  audio.src = surahUrl(n);
+  const rid = reciter().id;
+  const token = ++playToken;
   player().hidden = false;
   $('#p-title').textContent = 'سورة ' + s.name;
   $('#p-sub').textContent = reciter().name + ' · ' + reciter().riwaya;
   document.body.style.setProperty('--player-h', '64px');
+  let cached = null;
+  if (!OFF.unavailable()) {
+    cached = await OFF.blob(rid, n);
+    if (token !== playToken) return;
+  }
+  curFromCache = !!cached;
+  if (cached) { playBlob(cached); $('#p-sub').textContent = reciter().name + ' · محفوظة على التلفون'; }
+  else { releaseBlob(); audio.src = surahUrlFor(rid, n); }
   if (autoplay !== false) {
-    audio.play().then(() => setPlaying(true)).catch(() => { setPlaying(false); toast('مش قادر يشغّل الصوت — جرّب تاني'); });
+    audio.play().then(() => setPlaying(true)).catch(() => {
+      setPlaying(false);
+      toast(navigator.onLine === false
+        ? 'مفيش نت والسورة مش محفوظة — وصّل النت أو نزّلها الأول عشان تسمعها أوفلاين'
+        : 'مش قادر يشغّل الصوت — جرّب تاني');
+    });
   }
   if ('mediaSession' in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({ title: 'سورة ' + s.name, artist: reciter().name, album: 'مصحف' });
@@ -920,7 +1132,132 @@ function playSurah(n, autoplay) {
     navigator.mediaSession.setActionHandler('pause', () => audio.pause());
     navigator.mediaSession.setActionHandler('nexttrack', () => nextSurah());
   }
+  if (!cached) autoSave(n, rid);
+  paintSaveBox();
 }
+
+async function autoSave(n, rid) {
+  if (OFF.unavailable() || OFF.has(rid, n) || OFF.isBusy(rid, n)) return;
+  const r = reciterById(rid);
+  const setSub = txt => { if (curSurah === n && $('#p-sub')) $('#p-sub').textContent = txt; };
+  setSub(r.name + ' · بيتحفظ على التلفون…');
+  try {
+    await OFF.save(rid, n, () => { setSub(r.name + ' · بيتحفظ على التلفون…'); paintSaveBox(); });
+    setSub(r.name + ' · محفوظة على التلفون');
+    paintSaveBox(); refreshSurahList();
+  } catch (e) {
+    setSub(r.name + ' · ' + r.riwaya);
+    if (e && e.code === 'space' && !spaceWarned) { spaceWarned = true; toast(OFF_MSG.space); }
+  }
+}
+
+async function doSave(n) {
+  const rid = reciter().id;
+  if (OFF.unavailable()) { toast(OFF_MSG.nosupport); return; }
+  if (OFF.has(rid, n)) { toast('محفوظة بالفعل'); return; }
+  if (OFF.isBusy(rid, n)) { toast(OFF_MSG.busy); return; }
+  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) { }
+  paintSaveBox();
+  try {
+    await OFF.save(rid, n, () => paintSaveBox());
+    paintSaveBox(); refreshSurahList();
+    toast('اتحفظت سورة ' + Q.surahs[n - 1].name + ' — هتشتغل من غير نت');
+  } catch (e) {
+    paintSaveBox();
+    toast(offMsg(e));
+  }
+}
+
+function askRemove(n) {
+  const rid = reciter().id;
+  openSheet(`<h3>مسح سورة ${Q.surahs[n - 1].name}؟</h3><p class="note" style="margin-bottom:14px">هتتشال من التلفون، وهتحتاج نت عشان تسمعها تاني.</p>
+    <button class="btn primary" id="oyes" style="width:100%;margin-bottom:8px">امسح</button>
+    <button class="btn" data-close style="width:100%">إلغاء</button>`);
+  $('#oyes').onclick = async () => {
+    await OFF.remove(rid, n);
+    closeSheet(); paintSaveBox(); refreshSurahList(); toast('اتمسحت');
+  };
+}
+
+function paintSaveBox() {
+  const box = $('#offbox');
+  if (!box) return;
+  const n = +box.dataset.surah || 0;
+  if (!n) { box.innerHTML = ''; return; }
+  const rid = reciter().id;
+  const s = Q.surahs[n - 1];
+  const p = OFF.progress(rid, n);
+  const hb = $('.reader-bar [data-save]');
+  if (OFF.unavailable()) {
+    box.className = 'offbox';
+    box.innerHTML = `<div class="oic">${ICON.offline}</div><div class="otxt"><b>الحفظ مش متاح هنا</b><span>افتح التطبيق من المتصفح على https عشان تقدر تحفظ التلاوات على التلفون.</span></div>`;
+    return;
+  }
+  if (p >= 0) {
+    const pc = Math.round(p * 100);
+    box.className = 'offbox busy';
+    box.innerHTML = `<div class="oic">${ICON.download}</div>
+      <div class="otxt"><b>بيتحفظ على التلفون…</b><span>سيب التطبيق مفتوح لحد ما يخلص.</span>
+      <div class="offprog"><i style="width:${pc}%"></i></div></div>`;
+    if (hb) hb.classList.remove('saved');
+    return;
+  }
+  if (OFF.has(rid, n)) {
+    box.className = 'offbox on';
+    box.innerHTML = `<div class="oic">${ICON.check}</div>
+      <div class="otxt"><b>محفوظة على التلفون</b><span>${s.name} · ${reciterById(rid).name} — بتشتغل من غير إنترنت.</span></div>
+      <button class="oact" data-unsave>مسح</button>`;
+    const b = $('[data-unsave]', box); if (b) b.onclick = () => askRemove(n);
+    if (hb) hb.classList.add('saved');
+  } else {
+    box.className = 'offbox';
+    box.innerHTML = `<div class="oic">${ICON.download}</div>
+      <div class="otxt"><b>مش محفوظة</b><span>نزّلها عشان تسمعها من غير إنترنت.</span></div>
+      <button class="oact" data-save-now>حفظ للسورة</button>`;
+    const b = $('[data-save-now]', box); if (b) b.onclick = () => doSave(n);
+    if (hb) hb.classList.remove('saved');
+  }
+}
+
+async function openSaved() {
+  openSheet(`<h3>التلاوات المحفوظة</h3><div id="offwrap"><div class="empty">بفتح…</div></div>`);
+  const items = await OFF.list();
+  const q = await OFF.quota();
+  const total = items.reduce((s, x) => s + (x.size || 0), 0);
+  const free = q && q.quota ? Math.max(0, q.quota - q.usage) : 0;
+  const wrap = $('#offwrap'); if (!wrap) return;
+  if (!items.length) {
+    wrap.innerHTML = `<p class="note" style="margin-bottom:12px">لسه مفيش تلاوات محفوظة. أي سورة بتشغّلها بتتحفظ لوحدها، أو اضغط «حفظ للسورة» جوه السورة.</p>
+      <button class="btn" data-close style="width:100%">تم</button>`;
+    return;
+  }
+  wrap.innerHTML = `
+    <div class="offsum">
+      <div class="k"><b>${items.length}</b><span>سورة محفوظة</span></div>
+      <div class="k"><b>${fmtMB(total)}</b><span>المساحة المستخدمة</span></div>
+      ${free ? `<div class="k"><b>${fmtMB(free)}</b><span>متاح للتطبيق</span></div>` : ''}
+    </div>
+    <div style="max-height:44dvh;overflow:auto" id="offitems">${items.map(it => `
+      <div class="offitem"><div class="n"><b>${Q.surahs[it.n - 1].name}</b><span>${reciterById(it.rid).name} · ${fmtMB(it.size)}</span></div>
+      <button class="del" data-del="${it.rid}:${it.n}" aria-label="مسح">${ICON.trash}</button></div>`).join('')}</div>
+    <button class="btn" id="offall" style="width:100%;margin-top:12px">مسح كل المحفوظات</button>
+    <p class="note" style="margin-top:10px">التلاوات محفوظة جوه التطبيق على تلفونك. لو المساحة قربت تخلص، التطبيق بيقولك قبل ما يحفظ.</p>`;
+  $$('#offitems [data-del]').forEach(b => b.onclick = async () => {
+    const parts = b.dataset.del.split(':');
+    await OFF.remove(parts[0], +parts[1]);
+    paintSaveBox(); refreshSurahList(); openSaved();
+  });
+  $('#offall').onclick = () => {
+    openSheet(`<h3>مسح كل التلاوات المحفوظة؟</h3><p class="note" style="margin-bottom:14px">هتتشال ${items.length} سورة من التلفون (${fmtMB(total)}).</p>
+      <button class="btn primary" id="fyes" style="width:100%;margin-bottom:8px">امسح الكل</button>
+      <button class="btn" data-close style="width:100%">إلغاء</button>`);
+    $('#fyes').onclick = async () => {
+      await OFF.clear();
+      closeSheet(); paintSaveBox(); refreshSurahList(); toast('اتمسحت كل المحفوظات');
+    };
+  };
+}
+
 function nextSurah() {
   const n = curSurah ? (curSurah % 114) + 1 : 1;
   playSurah(n);
@@ -942,13 +1279,27 @@ audio.addEventListener('ended', () => { setPlaying(false); nextSurah(); });
 audio.addEventListener('error', () => {
   if (!audio.src) return;
   setPlaying(false);
+  if (curFromCache && curSurah) {
+    curFromCache = false;
+    const n = curSurah;
+    releaseBlob();
+    audio.src = surahUrl(n);
+    audio.play().catch(() => { });
+    toast('النسخة المحفوظة مش بتشتغل — بشغّلها من النت');
+    return;
+  }
+  if (navigator.onLine === false) return;
   toast('التلاوة مش متاحة دلوقتي — جرّب قارئ تاني');
 });
 function wirePlayer() {
   $('#p-toggle').onclick = () => { if (audio.paused) audio.play(); else audio.pause(); };
   $('#p-back').onclick = () => { audio.currentTime = Math.max(0, audio.currentTime - 10); };
   $('#p-fwd').onclick = () => { audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 10); };
-  $('#p-close').onclick = () => { audio.pause(); audio.removeAttribute('src'); audio.load(); curSurah = null; player().hidden = true; document.body.style.setProperty('--player-h', '0px'); setPlaying(false); };
+  $('#p-close').onclick = () => {
+    audio.pause(); audio.removeAttribute('src'); audio.load();
+    releaseBlob(); curSurah = null; curFromCache = false;
+    player().hidden = true; document.body.style.setProperty('--player-h', '0px'); setPlaying(false);
+  };
   player().hidden = true;
 }
 function pickReciter() {
@@ -1326,6 +1677,7 @@ function viewSettings(app) {
       <button class="set-row" id="rec"><div class="lab"><b>القارئ</b><span>${reciter().name} · ${reciter().riwaya}</span></div><span class="val">${RECITERS.reciters.length} قارئ</span></button>
       <a class="set-row" href="#/prayer"><div class="lab"><b>الصلاة والمواعيد</b><span>${S.prayer.label} · ${METHODS[S.prayer.method]}</span></div><span class="val">فتح</span></a>
       <button class="set-row" id="testadhan"><div class="lab"><b>جرّب صوت الأذان</b><span>بيشتغل من ملف محفوظ جوه التطبيق</span></div><span class="val">تشغيل</span></button>
+      <button class="set-row" id="offsaved"><div class="lab"><b>التلاوات المحفوظة</b><span id="offcount">بتحسب…</span></div><span class="val">إدارة</span></button>
     </div>
 
     <div class="set-group">
@@ -1337,6 +1689,7 @@ function viewSettings(app) {
       <b>القرآن الكريم</b> — تطبيق ويب بيفتح من الشاشة الرئيسية، ومحتواه محفوظ على تلفونك بعد أول فتح.<br>
       نص القرآن: مصحف Tanzil بالرسم العثماني، عن طريق AlQuran Cloud API.<br>
       التلاوات: mp3quran.net — ${RECITERS.reciters.length} قارئ متحقَّق منهم.<br>
+      التلاوات اللي بتشغّلها بتتحفظ على تلفونك جوه التطبيق، وبتشتغل من غير نت.<br>
       الأذكار: حصن المسلم — سعيد بن علي بن وهف القحطاني.<br>
       مواعيد الصلاة: محسوبة على الجهاز بمكتبة adhan (open source).<br>
       من غير حسابات، من غير إعلانات، من غير تتبّع.
@@ -1349,6 +1702,11 @@ function viewSettings(app) {
   $('#fsize').oninput = e => { S.quranSize = +e.target.value; applyTheme(); save(); };
   $('#rec').onclick = () => pickReciter();
   $('#testadhan').onclick = () => { adhanAudio.currentTime = 0; adhanAudio.play().then(() => toast('بيشتغل')).catch(() => toast('مش قادر يشغّل الصوت')); };
+  $('#offsaved').onclick = () => openSaved();
+  OFF.refresh().then(async () => {
+    const l = await OFF.list(); const t = l.reduce((s, x) => s + (x.size || 0), 0);
+    const el = $('#offcount'); if (el) el.textContent = l.length ? l.length + ' سورة · ' + fmtMB(t) : 'مفيش تلاوات محفوظة';
+  });
   $('#wipe').onclick = () => {
     openSheet(`<h3>مسح البيانات؟</h3><p class="note" style="margin-bottom:14px">هيمسح آخر موضع قراءة وعدادات الأذكار والسبحة. مش هيمسح التطبيق نفسه.</p>
       <button class="btn primary" id="yes" style="width:100%;margin-bottom:8px">امسح</button>
@@ -1416,6 +1774,7 @@ async function boot() {
   }
   if (!location.hash) location.replace('#/home');
   render();
+  OFF.refresh().then(() => { refreshSurahList(); paintSaveBox(); });
   setTimeout(() => { $('#splash').classList.add('gone'); maybeWelcome(); }, 300);
   if (!window.__SINGLE__ && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
